@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Borusan Proje ve Ağır Taşıma — Günlük Saha & KGM Otomasyon Paneli</title>
+  <style>
+    :root {
+      --orange: #EE7203;
+      --orange-dark: #D16000;
+      --orange-soft: #FFF4EA;
+      --orange-border: #FBD3AE;
+      --navy: #0F172A;
+      --navy-2: #1E293B;
+      --slate-700: #334155;
+      --slate-500: #64748B;
+      --slate-400: #94A3B8;
+      --slate-200: #E2E8F0;
+      --slate-100: #F1F5F9;
+      --bg: #F8FAFC;
+      --white: #FFFFFF;
+      --green: #15803D;
+      --green-soft: #DCFCE7;
+      --green-border: #BBF7D0;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --amber-border: #FDE68A;
+      --blue: #1D4ED8;
+      --blue-soft: #DBEAFE;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 268px;
+      background: var(--navy);
+      color: #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--orange);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 4px 12px rgba(238, 114, 3, 0.35);
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.2px;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--slate-400);
+      font-weight: 500;
+    }
+
+    .nav {
+      padding: 16px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--slate-400);
+      padding: 10px 12px 6px;
+      font-weight: 600;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #CBD5E1;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.06);
+      color: #FFFFFF;
+    }
+
+    .nav-btn.active {
+      background: rgba(238, 114, 3, 0.16);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--orange);
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-btn.active svg {
+      color: var(--orange);
+      opacity: 1;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: rgba(0,0,0,0.16);
+    }
+
+    .session-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+    }
+
+    .session-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .dot.green {
+      background: #22C55E;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    .dot.amber {
+      background: #F59E0B;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.2px;
+    }
+
+    .topbar-left p {
+      font-size: 12.5px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--slate-200);
+      background: var(--slate-100);
+      color: var(--slate-700);
+    }
+
+    .pill.green {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .pill.amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .pill.orange {
+      background: var(--orange-soft);
+      border-color: var(--orange-border);
+      color: var(--orange-dark);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--orange);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(238, 114, 3, 0.25);
+    }
+
+    .btn-primary:hover { background: var(--orange-dark); }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--slate-700);
+      border-color: var(--slate-200);
+    }
+
+    .btn-outline:hover {
+      background: var(--slate-100);
+      border-color: #CBD5E1;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    .content {
+      padding: 24px 28px 40px;
+      max-width: 1320px;
+      width: 100%;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-500);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.5px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 6px;
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .section-head h2 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .section-head span {
+      font-size: 12.5px;
+      color: var(--slate-500);
+    }
+
+    /* Module Cards */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .module-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .module-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: var(--shadow-md);
+    }
+
+    .module-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .module-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .module-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--orange-soft);
+      color: var(--orange);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid var(--orange-border);
+    }
+
+    .module-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .module-code {
+      font-size: 11.5px;
+      color: var(--slate-500);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      margin-top: 2px;
+    }
+
+    .module-desc {
+      font-size: 13px;
+      color: var(--slate-700);
+      line-height: 1.5;
+    }
+
+    .module-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .meta-k { color: var(--slate-500); font-size: 11px; }
+    .meta-v { color: var(--navy); font-weight: 600; margin-top: 2px; }
+
+    .module-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .group-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-200);
+    }
+
+    /* Card / Table Panel */
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 11px 16px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--slate-500);
+      background: var(--bg);
+      border-bottom: 1px solid var(--slate-200);
+      font-weight: 600;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--slate-100);
+      color: var(--slate-700);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #FAFBFD; }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .ack {
+      color: var(--green);
+      font-weight: 600;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ack-wait {
+      color: var(--amber);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .input, .select {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-200);
+      font-size: 13px;
+      color: var(--navy);
+      background: var(--white);
+      font-family: inherit;
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(238, 114, 3, 0.12);
+    }
+
+    /* Timeline */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 18px 20px;
+    }
+
+    .tl-step {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .tl-time {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--orange-dark);
+      margin-bottom: 4px;
+    }
+
+    .tl-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .tl-detail {
+      font-size: 12px;
+      color: var(--slate-500);
+    }
+
+    /* Architecture / Compliance Grid */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .check-list {
+      list-style: none;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--slate-700);
+    }
+
+    .check-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 11px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .flow-diagram {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .flow-box {
+      flex: 1;
+      min-width: 150px;
+      background: var(--bg);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .flow-box.accent {
+      background: var(--orange-soft);
+      border-color: var(--orange-border);
+    }
+
+    .flow-box strong {
+      display: block;
+      font-size: 13px;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .flow-box span {
+      font-size: 11.5px;
+      color: var(--slate-500);
+    }
+
+    .flow-arrow {
+      font-size: 18px;
+      color: var(--slate-400);
+      font-weight: 700;
+    }
+
+    /* Modal (PDF Preview) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-bar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+    }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      background: #E2E8F0;
+    }
+
+    .pdf-sheet {
+      background: #FFFFFF;
+      border-radius: 6px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+      margin: 0 auto;
+      max-width: 560px;
+    }
+
+    .pdf-banner {
+      background: var(--orange);
+      color: #FFFFFF;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .pdf-banner h4 {
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      font-weight: 800;
+    }
+
+    .pdf-banner .pdf-date {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .pdf-banner .pdf-sub {
+      font-size: 11.5px;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .pdf-logo-pill {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .pdf-content {
+      padding: 18px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pdf-item {
+      display: flex;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .pdf-item.warn {
+      background: #FCF0E2;
+      border-left: 3.5px solid var(--orange);
+      border-bottom: none;
+    }
+
+    .pdf-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--orange);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .pdf-item-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .pdf-item-text {
+      font-size: 11.5px;
+      color: var(--slate-700);
+      margin-top: 3px;
+    }
+
+    .pdf-footer {
+      border-top: 1px solid var(--slate-200);
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--slate-500);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 14px 18px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 200;
+      max-width: 420px;
+      border-left: 4px solid var(--orange);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .modules-grid, .arch-grid { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 800px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .nav { flex-direction: row; flex-wrap: wrap; }
+      .nav-label, .sidebar-footer { display: none; }
+      .topbar { padding: 14px 16px; }
+      .content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">
+        <div class="brand-mark">BH</div>
+        <div>
+          <div class="brand-title">Borusan Heavy</div>
+          <div class="brand-sub">Proje ve Ağır Taşıma</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Operasyon Paneli</div>
+      <button class="nav-btn active" onclick="switchView('dashboard', this)">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Genel Bakış
+      </button>
+      <button class="nav-btn" onclick="switchView('logs', this)">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+        Teslimat & Denetim Kayıtları
+      </button>
+      <button class="nav-btn" onclick="switchView('settings', this)">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Gruplar & Zamanlama
+      </button>
+      <button class="nav-btn" onclick="switchView('architecture', this)">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        Sistem Mimarisi & Güvenlik
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="session-card">
+        <div class="session-row">
+          <span style="color:#fff;font-weight:600;"><span class="dot green"></span>WhatsApp Oturumu</span>
+          <span style="color:#4ADE80;font-weight:700;font-size:11px;">BAĞLI</span>
+        </div>
+        <div style="color:#94A3B8;font-size:11px;line-height:1.45;">
+          Şifreleme: <strong>AES-256 (GPG)</strong><br/>
+          Bulut Motoru: <strong>GitHub Actions</strong><br/>
+          Son Yenileme: <strong>Bugün 07:06</strong>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="pageTitle">Günlük Saha & KGM Bülten Otomasyonu</h1>
+        <p>Her sabah 07:00 TSİ itibarıyla otomatik veri toplama, PDF üretimi ve WhatsApp grup dağıtımı</p>
+      </div>
+      <div class="topbar-right">
+        <span class="pill green"><span class="dot green"></span>Sistem Aktif</span>
+        <span class="pill" id="liveDatePill">21 Aralık 2026</span>
+        <button class="btn btn-primary" onclick="triggerAllDemo()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Manuel Çalıştır
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Aktif Otomasyon Modülü <span class="pill orange" style="padding:2px 8px;font-size:11px;">4/4</span></div>
+            <div class="kpi-value">4 Bülten</div>
+            <div class="kpi-sub">Yol durumu, hava, İSG konuşması, kapalı yollar</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Hedef WhatsApp Grupları</div>
+            <div class="kpi-value">2 Grup</div>
+            <div class="kpi-sub">Borusan Proje &amp; Formen Bilgilendirme</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">30 Günlük Teslimat Oranı</div>
+            <div class="kpi-value" style="color:var(--green);">%99.2</div>
+            <div class="kpi-sub">119 / 120 gönderim sunucu onaylı (✓✓)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Günlük Başlangıç Saati</div>
+            <div class="kpi-value">07:00 TSİ</div>
+            <div class="kpi-sub">Tarih gecikirse 11:00'e kadar ayrı takip</div>
+          </div>
+        </div>
+
+        <!-- Daily Timeline -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Günlük Otomatik İş Akışı Zaman Çizelgesi (Kilitsiz Paralel Mimari)</h3>
+            <span class="pill green">Çakışma Korumalı</span>
+          </div>
+          <div class="timeline">
+            <div class="tl-step">
+              <div class="tl-time">07:00 TSİ</div>
+              <div class="tl-name">1. KGM Bülten Hazırlık</div>
+              <div class="tl-detail">KGM / e-Devlet kontrol edilir. Bugünün tarihi yoksa kilitsiz arka planda bekler.</div>
+            </div>
+            <div class="tl-step">
+              <div class="tl-time">07:02 TSİ</div>
+              <div class="tl-name">2. Saha Hava Durumu</div>
+              <div class="tl-detail">81 il ve kritik güzergâh analizi PDF olarak üretilir, 07:04'te iki gruba gönderilir.</div>
+            </div>
+            <div class="tl-step">
+              <div class="tl-time">07:04 TSİ</div>
+              <div class="tl-name">3. İSG Saha Konuşması</div>
+              <div class="tl-detail">Günün hava &amp; operasyon riskine özel Toolbox Talk PDF'si üretilir, 07:06'da iletilir.</div>
+            </div>
+            <div class="tl-step">
+              <div class="tl-time">07:06 TSİ</div>
+              <div class="tl-name">4. Kar &amp; Kapalı Yollar</div>
+              <div class="tl-detail">Tır/çekici kısıtlamaları vurgulanır. e-Devlet güncelleyince otomatik gönderilir.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Modules -->
+        <div class="section-head">
+          <h2>Otomasyon Modülleri</h2>
+          <span>Her modül bağımsız PDF üretir ve WhatsApp sunucu onayıyla kaydeder</span>
+        </div>
+
+        <div class="modules-grid">
+          <!-- Module 1: Hava -->
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-title-wrap">
+                <div class="module-icon">
+                  <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M17.66 6.34l1.41-1.41M12 7a5 5 0 0 0-4.9 4H6a4 4 0 0 0 0 8h11a3 3 0 1 0-.4-5.97A5 5 0 0 0 12 7z"/></svg>
+                </div>
+                <div>
+                  <div class="module-title">Günlük Saha Hava Durumu</div>
+                  <div class="module-code">hava.yml · hava_rapor.py</div>
+                </div>
+              </div>
+              <span class="pill green" id="status-hava">Gönderildi · 07:04</span>
+            </div>
+            <p class="module-desc">Sürücü ve saha ekipleri için günlük sıcaklık, rüzgâr hızı, buzlanma, kar ve yoğun yağış risklerini özetleyen tek sayfalık operasyon raporu.</p>
+            <div class="module-meta">
+              <div><div class="meta-k">Tetikleme</div><div class="meta-v">Her gün 07:02</div></div>
+              <div><div class="meta-k">Veri Kaynağı</div><div class="meta-v">Meteoroloji API</div></div>
+              <div><div class="meta-k">Teslimat</div><div class="meta-v" style="color:var(--green);">2 / 2 Grup ✓✓</div></div>
+            </div>
+            <div class="module-actions">
+              <div class="group-chips">
+                <span class="chip">BORUSAN PROJE</span>
+                <span class="chip">Formen Bilgilendirme</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-outline btn-sm" onclick="openPdfModal('hava')">PDF Önizle</button>
+                <button class="btn btn-primary btn-sm" onclick="simulateSend('hava', 'Günlük Saha Hava Durumu')">Şimdi Gönder</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 2: Konusma -->
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-title-wrap">
+                <div class="module-icon">
+                  <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/></svg>
+                </div>
+                <div>
+                  <div class="module-title">Günlük Saha Konuşması (İSG)</div>
+                  <div class="module-code">konusma.yml · konusma_pdf.py</div>
+                </div>
+              </div>
+              <span class="pill green" id="status-konusma">Gönderildi · 07:06</span>
+            </div>
+            <p class="module-desc">Ağır nakliye ve saha ekiplerine yönelik günlük 3 dakikalık Toolbox Talk güvenlik brifingi (kış sürüşü, yük bağlama, rüzgâr limiti, KKD).</p>
+            <div class="module-meta">
+              <div><div class="meta-k">Tetikleme</div><div class="meta-v">Her gün 07:04</div></div>
+              <div><div class="meta-k">Üretim</div><div class="meta-v">İSG Konu Motoru</div></div>
+              <div><div class="meta-k">Teslimat</div><div class="meta-v" style="color:var(--green);">2 / 2 Grup ✓✓</div></div>
+            </div>
+            <div class="module-actions">
+              <div class="group-chips">
+                <span class="chip">BORUSAN PROJE</span>
+                <span class="chip">Formen Bilgilendirme</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-outline btn-sm" onclick="openPdfModal('konusma')">PDF Önizle</button>
+                <button class="btn btn-primary btn-sm" onclick="simulateSend('konusma', 'Günlük Saha Konuşması (İSG)')">Şimdi Gönder</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 3: KGM Bulten -->
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-title-wrap">
+                <div class="module-icon">
+                  <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19 8 5M16 5l4 14M12 6v2M12 11v2M12 16v2"/></svg>
+                </div>
+                <div>
+                  <div class="module-title">KGM Günlük Yol Durum Bülteni</div>
+                  <div class="module-code">bulten.yml · bulten.py</div>
+                </div>
+              </div>
+              <span class="pill green" id="status-bulten">Gönderildi · 07:36</span>
+            </div>
+            <p class="module-desc">Karayolları Genel Müdürlüğü ve e-Devlet çalışma yapılan yollar tablosundan güncel güzergâh kısıtlamalarını kurumsal A4 PDF şablonuna işler.</p>
+            <div class="module-meta">
+              <div><div class="meta-k">Tetikleme</div><div class="meta-v">07:00 + Oto Takip</div></div>
+              <div><div class="meta-k">Veri Kaynağı</div><div class="meta-v">KGM / e-Devlet</div></div>
+              <div><div class="meta-k">Teslimat</div><div class="meta-v" style="color:var(--green);">2 / 2 Grup ✓✓</div></div>
+            </div>
+            <div class="module-actions">
+              <div class="group-chips">
+                <span class="chip">BORUSAN PROJE</span>
+                <span class="chip">Formen Bilgilendirme</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-outline btn-sm" onclick="openPdfModal('bulten')">PDF Önizle</button>
+                <button class="btn btn-primary btn-sm" onclick="simulateSend('bulten', 'KGM Günlük Yol Durum Bülteni')">Şimdi Gönder</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 4: Kapali Yollar -->
+          <div class="module-card">
+            <div class="module-top">
+              <div class="module-title-wrap">
+                <div class="module-icon">
+                  <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div>
+                  <div class="module-title">Kar &amp; Tipi Nedeniyle Kapalı Yollar</div>
+                  <div class="module-code">kapali.yml · kapali.py</div>
+                </div>
+              </div>
+              <span class="pill green" id="status-kapali">Gönderildi · 07:52</span>
+            </div>
+            <p class="module-desc">Kar, tipi ve çığ nedeniyle trafiğe kapalı kesimleri listeler. <strong>Tır ve çekici</strong> geçişine kapalı yolları turuncu uyarı panelinde öne çıkarır.</p>
+            <div class="module-meta">
+              <div><div class="meta-k">Tetikleme</div><div class="meta-v">07:06 + Oto Takip</div></div>
+              <div><div class="meta-k">Veri Kaynağı</div><div class="meta-v">KGM / e-Devlet</div></div>
+              <div><div class="meta-k">Teslimat</div><div class="meta-v" style="color:var(--green);">2 / 2 Grup ✓✓</div></div>
+            </div>
+            <div class="module-actions">
+              <div class="group-chips">
+                <span class="chip">BORUSAN PROJE</span>
+                <span class="chip">Formen Bilgilendirme</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-outline btn-sm" onclick="openPdfModal('kapali')">PDF Önizle</button>
+                <button class="btn btn-primary btn-sm" onclick="simulateSend('kapali', 'Kar Nedeniyle Kapalı Yollar')">Şimdi Gönder</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Deliveries Table -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Son Teslimat Kayıtları (SQLite Doğrulamalı)</h3>
+            <button class="btn btn-outline btn-sm" onclick="switchView('logs', document.querySelectorAll('.nav-btn')[1])">Tüm Kayıtları Gör →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarih / Saat</th>
+                  <th>Modül</th>
+                  <th>Üretilen PDF</th>
+                  <th>BORUSAN PROJE VE AĞIR TAŞIMA</th>
+                  <th>Formen Bilgilendirme</th>
+                  <th>Kaynak</th>
+                </tr>
+              </thead>
+              <tbody id="recentTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: AUDIT LOGS -->
+      <section id="view-logs" class="view">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Teslimat &amp; Denetim Kayıtları</h3>
+            <div class="filter-bar">
+              <input type="text" id="logSearch" class="input" placeholder="PDF adı veya tarih ara..." oninput="renderLogs()" />
+              <select id="logModuleFilter" class="select" onchange="renderLogs()">
+                <option value="all">Tüm Modüller</option>
+                <option value="Hava Durumu">Hava Durumu</option>
+                <option value="Saha Konuşması">Saha Konuşması</option>
+                <option value="KGM Yol Bülteni">KGM Yol Bülteni</option>
+                <option value="Kapalı Yollar">Kapalı Yollar</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="exportCsv()">CSV Dışa Aktar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>İşlem No</th>
+                  <th>Tarih / Saat</th>
+                  <th>Modül</th>
+                  <th>PDF Belgesi</th>
+                  <th>BORUSAN PROJE</th>
+                  <th>Formen Bilgilendirme</th>
+                  <th>Doğrulama</th>
+                </tr>
+              </thead>
+              <tbody id="fullLogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SETTINGS & SCHEDULE -->
+      <section id="view-settings" class="view">
+        <div class="arch-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Hedef WhatsApp Grupları</h3>
+              <span class="pill green">Doğrulandı (2 Grup)</span>
+            </div>
+            <div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+              <div style="border:1px solid var(--slate-200);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-weight:700;font-size:14px;">BORUSAN PROJE VE AĞIR TAŞIMA</div>
+                  <div style="font-size:12px;color:var(--slate-500);margin-top:2px;">Ana operasyon &amp; yönetim bilgilendirme grubu</div>
+                </div>
+                <span class="pill green">Aktif</span>
+              </div>
+              <div style="border:1px solid var(--slate-200);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-weight:700;font-size:14px;">Formen Bilgilendirme</div>
+                  <div style="font-size:12px;color:var(--slate-500);margin-top:2px;">Saha formenleri ve ekip liderleri grubu</div>
+                </div>
+                <span class="pill green">Aktif</span>
+              </div>
+              <div style="background:var(--bg);border:1px dashed #CBD5E1;border-radius:10px;padding:14px;">
+                <div style="font-size:12.5px;font-weight:600;margin-bottom:8px;">Deneme Gönderimi (İsteğe Bağlı Numara)</div>
+                <div style="display:flex;gap:8px;">
+                  <input type="text" id="testPhoneInput" class="input" style="flex:1;" value="+90 532 000 00 00" placeholder="+90 5XX XXX XX XX" />
+                  <button class="btn btn-outline btn-sm" onclick="simulatePhoneTest()">Test Gönder</button>
+                </div>
+                <div style="font-size:11.5px;color:var(--slate-500);margin-top:6px;">Test numarası girildiğinde belgeler çalışma gruplarına düşmeden yalnızca bu numaraya gider.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Zamanlama &amp; Tekrar Politikası</h3>
+              <span class="pill orange">07:00 – 11:00 TSİ</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Modül</th>
+                    <th>Başlangıç</th>
+                    <th>Bekleme / Tekrar</th>
+                    <th>Kilit Stratejisi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>KGM Yol Bülteni</strong></td>
+                    <td class="mono">07:00</td>
+                    <td>55 dk kilitsiz takip</td>
+                    <td>Ayrı hazırlık + 1 dk WA</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Saha Hava Durumu</strong></td>
+                    <td class="mono">07:02</td>
+                    <td>Anında üretim</td>
+                    <td>Doğrudan gönderim</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Saha Konuşması (İSG)</strong></td>
+                    <td class="mono">07:04</td>
+                    <td>Anında üretim</td>
+                    <td>Doğrudan gönderim</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Kapalı Yollar</strong></td>
+                    <td class="mono">07:06</td>
+                    <td>90 dk kilitsiz takip</td>
+                    <td>Ayrı hazırlık + 1 dk WA</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ARCHITECTURE & COMPLIANCE -->
+      <section id="view-architecture" class="view">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Uçtan Uca Otomasyon Mimarisi</h3>
+            <span class="pill green">Tam Otomatik · Bulut Tabanlı</span>
+          </div>
+          <div class="flow-diagram">
+            <div class="flow-box">
+              <strong>1. Zamanlayıcı</strong>
+              <span>Her sabah 07:00 TSİ dış cron + GitHub Actions</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box">
+              <strong>2. Veri Toplama</strong>
+              <span>KGM + e-Devlet yedekli · Meteoroloji · İSG</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box accent">
+              <strong>3. Kurumsal PDF</strong>
+              <span>Borusan Heavy A4 şablon, tır/çekici vurgulu</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box">
+              <strong>4. Güvenli Dağıtım</strong>
+              <span>AES-256 şifreli WhatsApp Web + sunucu onayı</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box">
+              <strong>5. Denetim Kaydı</strong>
+              <span>SQLite mükerrer koruma + işlem logları</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Güvenlik &amp; Veri Koruma Kontrolleri</h3>
+            </div>
+            <ul class="check-list">
+              <li><span class="check-icon">✓</span><div><strong>Özel Depo &amp; Yetki İzolasyonu:</strong> Kaynak kodlar özel (private) GitHub deposunda tutulur; tüm anahtarlar GitHub Secrets altında maskelenir.</div></li>
+              <li><span class="check-icon">✓</span><div><strong>AES-256 Şifreli Oturum:</strong> WhatsApp Web oturumu her işlem sonunda GPG AES-256 ile şifrelenerek saklanır, düz metin tutulmaz.</div></li>
+              <li><span class="check-icon">✓</span><div><strong>Salt Okunur Denetim Modu:</strong> <span class="mono">hedefler</span> ve <span class="mono">inspect</span> komutlarıyla mesaj atmadan grup erişimi doğrulanabilir.</div></li>
+              <li><span class="check-icon">✓</span><div><strong>Mükerrer Gönderim Koruması:</strong> Her belge kendi SQLite veritabanında gün/hedef bazında takip edilir; aynı gün iki kez gitmez.</div></li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Süreklilik &amp; Hata Toleransı</h3>
+            </div>
+            <ul class="check-list">
+              <li><span class="check-icon">✓</span><div><strong>Çift Kaynak Yedekliliği:</strong> KGM ana sayfasına erişilemediğinde sistem otomatik olarak resmi e-Devlet tablosuna geçer.</div></li>
+              <li><span class="check-icon">✓</span><div><strong>Tarih Doğrulama Kapısı:</strong> Dünün verisi hiçbir zaman bugünün bülteni olarak gönderilmez; bugünün tarihi yayınlanana kadar beklenir.</div></li>
+              <li><span class="check-icon">✓</span><div><strong>Kilitsiz Paralel Akış:</strong> Veri bekleyen KGM modülleri hava durumu ve İSG konuşmasının sabah 07:02–07:06'da gitmesini engellemez.</div></li>
+              <li><span class="check-icon">✓</span><div><strong>PC'den Bağımsız Çalışma:</strong> Tüm akış bulutta (Ubuntu 24.04 runner) yürür; yerel bilgisayar kapalıyken de kesintisiz çalışır.</div></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- PDF Preview Modal -->
+  <div class="modal-backdrop" id="pdfModal" onclick="if(event.target===this) closePdfModal()">
+    <div class="modal">
+      <div class="modal-bar">
+        <strong id="modalTitle" style="font-size:14px;">PDF Önizleme</strong>
+        <button class="btn btn-outline btn-sm" onclick="closePdfModal()">Kapat ✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const deliveryLogs = [
+      { id: "#50725400971", date: "21.12.2026 07:06", module: "Saha Konuşması", pdf: "21-12-2026 - Toolbox.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "İSG Motoru", ok: true },
+      { id: "#50725173155", date: "21.12.2026 07:04", module: "Hava Durumu", pdf: "Saha Hava Durumu 21-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "Meteoroloji API", ok: true },
+      { id: "#50582098417", date: "20.12.2026 07:45", module: "Kapalı Yollar", pdf: "Kar Nedeniyle Kapali Yollar 20-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "e-Devlet Yedek", ok: true },
+      { id: "#50581230795", date: "20.12.2026 07:33", module: "Saha Konuşması", pdf: "20-12-2026 - Toolbox.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "İSG Motoru", ok: true },
+      { id: "#50580371833", date: "20.12.2026 07:23", module: "Hava Durumu", pdf: "Saha Hava Durumu 20-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "Meteoroloji API", ok: true },
+      { id: "#50446168791", date: "19.12.2026 08:03", module: "KGM Yol Bülteni", pdf: "KGM Yol Durum Bulteni 19-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "e-Devlet Yedek", ok: true },
+      { id: "#50446172921", date: "19.12.2026 08:01", module: "Kapalı Yollar", pdf: "Kar Nedeniyle Kapali Yollar 19-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "e-Devlet Yedek", ok: true },
+      { id: "#50443788456", date: "19.12.2026 07:33", module: "Saha Konuşması", pdf: "19-12-2026 - Toolbox.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "İSG Motoru", ok: true },
+      { id: "#50442849692", date: "19.12.2026 07:26", module: "Hava Durumu", pdf: "Saha Hava Durumu 19-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "Meteoroloji API", ok: true },
+      { id: "#50225213763", date: "18.12.2026 07:36", module: "KGM Yol Bülteni", pdf: "KGM Yol Durum Bulteni 18-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "e-Devlet Yedek", ok: true }
+    ];
+
+    const pdfTemplates = {
+      bulten: {
+        title: "KGM Yol Durum Bulteni 21-12-2026.pdf",
+        banner: "GÜNLÜK YOL DURUM BÜLTENİ",
+        sub: "Karayolları Genel Müdürlüğü · 11 aktif çalışma & trafik uyarısı",
+        date: "21.12.2026",
+        items: [
+          { num: 1, warn: true, title: "TEM Otoyolu Bolu Dağı Geçişi (102-118. km)", text: "Üstyapı onarım ve kar küreme çalışması nedeniyle Ankara yönü sağ şerit kapalı. Ağır vasıtalar için 60 km/s hız kısıtlaması uygulanmaktadır." },
+          { num: 2, warn: false, title: "İzmir – Aydın Otoyolu (24-31. km)", text: "Viyadük genleşme derzi bakımı sebebiyle ulaşım iki şeritten kontrollü olarak sağlanmaktadır." },
+          { num: 3, warn: true, title: "Ankara – Niğde Otoyolu Gölbaşı Kesimi (14-19. km)", text: "Yoğun sis ve gizli buzlanma riski. Geniş ve ağır taşıma konvoyları için eskort araç zorunluluğu hatırlatılır." },
+          { num: 4, warn: false, title: "Gebze – Orhangazi – İzmir Otoyolu (48-52. km)", text: "Bariyer yenileme çalışması nedeniyle emniyet şeridi trafiğe kapalıdır." }
+        ],
+        footerLeft: "11 kayıt · sayfa 1/2"
+      },
+      kapali: {
+        title: "Kar Nedeniyle Kapali Yollar 21-12-2026.pdf",
+        banner: "KAR NEDENİYLE KAPALI YOLLAR",
+        sub: "Karayolları Genel Müdürlüğü · 4 kapalı kesim (Tır/Çekici vurgulu)",
+        date: "21.12.2026",
+        items: [
+          { num: 1, warn: true, title: "Erzurum – Çat – Bingöl Devlet Yolu (18-45. km)", text: "Kar ve Tipi (Tır ve Çekici için Kapalı) · 21.12.2026 05:30'dan beri kapalı." },
+          { num: 2, warn: true, title: "Sivas – Kangal – Gürün Geçidi (0-32. km)", text: "Yoğun Tipi (Tır ve Çekici için Kapalı) · 21.12.2026 06:10'dan beri kapalı." },
+          { num: 3, warn: false, title: "Ardahan – Posof Ilgar Dağı Geçidi (12-28. km)", text: "Kar ve tipi nedeniyle tüm araç trafiğine kapalı." },
+          { num: 4, warn: false, title: "Kars – Kağızman Ayrımı (5-19. km)", text: "Çığ riski ve tipi nedeniyle geçici olarak trafiğe kapalı." }
+        ],
+        footerLeft: "4 kapalı kesim · sayfa 1/1"
+      },
+      hava: {
+        title: "Saha Hava Durumu 21-12-2026.pdf",
+        banner: "GÜNLÜK SAHA HAVA DURUMU",
+        sub: "Borusan Proje ve Ağır Taşıma · Güzergâh & Rüzgâr Risk Özeti",
+        date: "21.12.2026",
+        items: [
+          { num: 1, warn: true, title: "Marmara & Kuzey Ege (İstanbul · Gebze · Çanakkale)", text: "4°C / 9°C · Kuzeydoğudan 52 km/s kuvvetli rüzgâr. Vinç operasyonları ve yüksek gabari taşımalarında rüzgâr limiti takip edilmeli." },
+          { num: 2, warn: true, title: "İç Anadolu (Ankara · Eskişehir · Konya)", text: "-3°C / 4°C · Sabah saatlerinde kırağı ve yer yer sis. Köprü ve viyadüklerde gizli buzlanma riski yüksek." },
+          { num: 3, warn: false, title: "Ege & Akdeniz Koridoru (İzmir · Mersin · Adana)", text: "8°C / 16°C · Parçalı bulutlu, görüş mesafesi açık, operasyon için uygun." },
+          { num: 4, warn: true, title: "Doğu Anadolu (Erzurum · Sivas · Malatya)", text: "-8°C / -1°C · Aralıklı kar yağışı ve tipi. Zincir ve kış ekipmanı kontrolü zorunlu." }
+        ],
+        footerLeft: "4 bölge özeti · sayfa 1/1"
+      },
+      konusma: {
+        title: "21-12-2026 - Toolbox.pdf",
+        banner: "GÜNLÜK SAHA KONUŞMASI (İSG)",
+        sub: "Toolbox Talk · Kış Koşullarında Ağır Yük Bağlama & Gizli Buzlanma",
+        date: "21.12.2026",
+        items: [
+          { num: 1, warn: true, title: "Günün Kritik Riski: Gizli Buzlanma ve Fren Mesafesi", text: "0°C altındaki sıcaklıklarda köprü üstleri ve tünel çıkışları ıslak görünse dahi buzlu olabilir. Takip mesafesini en az 2 katına çıkarın." },
+          { num: 2, warn: false, title: "Hareket Öncesi 3 Dakika Kontrolü", text: "Zincir gerginliği, spanzet/lashing bağlantıları, hava freni su tahliyesi ve eskort araç tepe lambaları yola çıkmadan kontrol edilir." },
+          { num: 3, warn: false, title: "Kuvvetli Rüzgârda Vinç & Yükleme Kuralı", text: "Anlık rüzgâr hızı 36 km/s üzerine çıktığında kaldırma planı yeniden değerlendirilir; saha amiri onayı olmadan yük kaldırılmaz." }
+        ],
+        footerLeft: "İSG Günlük Brifing · sayfa 1/1"
+      }
+    };
+
+    function renderTables() {
+      const recentBody = document.getElementById("recentTableBody");
+      recentBody.innerHTML = deliveryLogs.slice(0, 6).map(r => `
+        <tr>
+          <td class="mono">${r.date}</td>
+          <td><strong>${r.module}</strong></td>
+          <td class="mono">${r.pdf}</td>
+          <td><span class="ack">${r.g1}</span></td>
+          <td><span class="ack">${r.g2}</span></td>
+          <td><span class="chip">${r.source}</span></td>
+        </tr>
+      `).join("");
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const q = (document.getElementById("logSearch")?.value || "").toLowerCase();
+      const mod = document.getElementById("logModuleFilter")?.value || "all";
+      const filtered = deliveryLogs.filter(r => {
+        const matchMod = mod === "all" || r.module === mod;
+        const matchQ = !q || r.pdf.toLowerCase().includes(q) || r.date.toLowerCase().includes(q) || r.module.toLowerCase().includes(q);
+        return matchMod && matchQ;
+      });
+      document.getElementById("fullLogsBody").innerHTML = filtered.map(r => `
+        <tr>
+          <td class="mono">${r.id}</td>
+          <td class="mono">${r.date}</td>
+          <td><strong>${r.module}</strong></td>
+          <td class="mono">${r.pdf}</td>
+          <td><span class="ack">${r.g1}</span></td>
+          <td><span class="ack">${r.g2}</span></td>
+          <td><span class="pill green" style="padding:2px 8px;font-size:11px;">WhatsApp ACK</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function switchView(name, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const titles = {
+        dashboard: "Günlük Saha & KGM Bülten Otomasyonu",
+        logs: "Teslimat & Denetim Kayıtları",
+        settings: "Hedef WhatsApp Grupları & Zamanlama",
+        architecture: "Sistem Mimarisi, Güvenlik & Süreklilik"
+      };
+      document.getElementById("pageTitle").textContent = titles[name] || titles.dashboard;
+    }
+
+    function openPdfModal(key) {
+      const tpl = pdfTemplates[key];
+      document.getElementById("modalTitle").textContent = "PDF Önizleme — " + tpl.title;
+      document.getElementById("modalBody").innerHTML = `
+        <div class="pdf-sheet">
+          <div class="pdf-banner">
+            <div>
+              <h4>${tpl.banner}</h4>
+              <div class="pdf-sub">${tpl.sub}</div>
+              <div class="pdf-date">${tpl.date}</div>
+            </div>
+            <div class="pdf-logo-pill">BORUSAN HEAVY</div>
+          </div>
+          <div class="pdf-content">
+            ${tpl.items.map(it => `
+              <div class="pdf-item ${it.warn ? "warn" : ""}">
+                <div class="pdf-num">${it.num}</div>
+                <div>
+                  <div class="pdf-item-title">${it.title}</div>
+                  <div class="pdf-item-text">${it.text}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="pdf-footer">
+            <span>${tpl.footerLeft}</span>
+            <span>Borusan Heavy · otomatik üretim</span>
+          </div>
+        </div>
+      `;
+      document.getElementById("pdfModal").classList.add("open");
+    }
+
+    function closePdfModal() {
+      document.getElementById("pdfModal").classList.remove("open");
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerHTML = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3800);
+    }
+
+    function nowStamp() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function simulateSend(key, label) {
+      const badge = document.getElementById("status-" + key);
+      if (badge) {
+        badge.className = "pill amber";
+        badge.textContent = "Gönderiliyor...";
+      }
+      showToast(`<strong>${label}</strong> — Veri alınıyor ve PDF oluşturuluyor...`);
+      setTimeout(() => {
+        const d = new Date();
+        const hhmm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+        if (badge) {
+          badge.className = "pill green";
+          badge.textContent = "Gönderildi · " + hhmm;
+        }
+        const mapName = { hava: "Hava Durumu", konusma: "Saha Konuşması", bulten: "KGM Yol Bülteni", kapali: "Kapalı Yollar" };
+        deliveryLogs.unshift({
+          id: "#" + Math.floor(50730000000 + Math.random() * 900000),
+          date: nowStamp(),
+          module: mapName[key],
+          pdf: pdfTemplates[key].title,
+          g1: "Onaylandı ✓✓",
+          g2: "Onaylandı ✓✓",
+          source: "Manuel Tetikleme",
+          ok: true
+        });
+        renderTables();
+        showToast(`<strong>${label}</strong> her iki WhatsApp grubuna gönderildi (Sunucu onayı ✓✓).`);
+      }, 1500);
+    }
+
+    function triggerAllDemo() {
+      showToast("<strong>4 Otomasyon Modülü</strong> sırayla kuyruğa alındı (Demo simülasyonu)...");
+      setTimeout(() => {
+        showToast("Tüm modüller doğrulandı ve her iki gruba teslim edildi ✓✓");
+      }, 1800);
+    }
+
+    function simulatePhoneTest() {
+      const phone = document.getElementById("testPhoneInput").value.trim() || "+90 532 000 00 00";
+      showToast(`<strong>${phone}</strong> numarasına tek seferlik deneme PDF gönderimi simüle edildi ✓✓`);
+    }
+
+    function exportCsv() {
+      const header = "IslemNo,TarihSaat,Modul,PDF,BorusanProje,FormenBilgilendirme,Kaynak\n";
+      const rows = deliveryLogs.map(r => `"${r.id}","${r.date}","${r.module}","${r.pdf}","${r.g1}","${r.g2}","${r.source}"`).join("\n");
+      const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "borusan-otomasyon-denetim-kayitlari.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Denetim kayıtları <strong>CSV</strong> olarak indirildi.");
+    }
+
+    renderTables();
+  </script>
+</body>
+</html>
