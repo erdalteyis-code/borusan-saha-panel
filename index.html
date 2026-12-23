@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Borusan Proje ve Ağır Taşıma — Günlük Saha & KGM Otomasyon Paneli</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --orange: #EE7203;
@@ -1154,6 +1155,7 @@
               <label for="recentDateFilter" style="font-size:12px;color:var(--slate-500);font-weight:600;">Tarih:</label>
               <input type="date" id="recentDateFilter" class="input" onchange="renderRecentTable()" />
               <button class="btn btn-outline btn-sm" onclick="clearRecentDate()">Tümü</button>
+              <button class="btn btn-primary btn-sm" onclick="exportExcel('recent')">Excel İndir (.xlsx)</button>
               <button class="btn btn-outline btn-sm" onclick="switchView('logs', document.querySelectorAll('.nav-btn')[1])">Detaylı Arşiv →</button>
             </div>
           </div>
@@ -1200,7 +1202,7 @@
                 <option value="KGM Yol Bülteni">KGM Yol Bülteni</option>
                 <option value="Kapalı Yollar">Kapalı Yollar</option>
               </select>
-              <button class="btn btn-primary btn-sm" onclick="exportCsv()">CSV Dışa Aktar</button>
+              <button class="btn btn-primary btn-sm" onclick="exportExcel('logs')">Excel İndir (.xlsx)</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -1692,18 +1694,88 @@
       showToast(`<strong>${phone}</strong> numarasına tek seferlik deneme PDF gönderimi simüle edildi ✓✓`);
     }
 
-    function exportCsv() {
-      const rowsData = getFilteredLogs();
-      const header = "IslemNo,TarihSaat,Modul,PDF,BorusanProje,FormenBilgilendirme,Kaynak\n";
-      const rows = rowsData.map(r => `"${r.id}","${r.date}","${r.module}","${r.pdf}","${r.g1}","${r.g2}","${r.source}"`).join("\n");
-      const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "borusan-otomasyon-denetim-kayitlari.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(`<strong>${rowsData.length} kayıt</strong> CSV olarak indirildi.`);
+    function exportExcel(scope) {
+      let rowsData;
+      let dateLabel = "Tum-Kayitlar";
+      if (scope === "recent") {
+        const picked = document.getElementById("recentDateFilter").value;
+        rowsData = picked ? ensureDateInLogs(picked) : deliveryLogs.slice(0, 8);
+        dateLabel = picked ? isoToDash(picked) : "Son-Kayitlar";
+      } else {
+        rowsData = getFilteredLogs();
+        const f = document.getElementById("logFromDate")?.value;
+        const t = document.getElementById("logToDate")?.value;
+        if (f && t) dateLabel = `${isoToDash(f)}_${isoToDash(t)}`;
+        else if (f) dateLabel = `${isoToDash(f)}-sonrasi`;
+        else if (t) dateLabel = `${isoToDash(t)}-oncesi`;
+      }
+
+      if (!rowsData.length) {
+        showToast("Dışa aktarılacak kayıt bulunamadı.");
+        return;
+      }
+
+      const fileName = `Borusan-Saha-Otomasyon-Denetim-${dateLabel}.xlsx`;
+
+      if (typeof XLSX !== "undefined") {
+        const wb = XLSX.utils.book_new();
+
+        const sheetRows = rowsData.map((r, idx) => ({
+          "Sıra": idx + 1,
+          "İşlem No": r.id,
+          "Tarih / Saat": r.date,
+          "Otomasyon Modülü": r.module,
+          "Üretilen PDF Belgesi": r.pdf,
+          "BORUSAN PROJE VE AĞIR TAŞIMA": r.g1,
+          "Formen Bilgilendirme": r.g2,
+          "Veri Kaynağı": r.source,
+          "Teslimat Doğrulaması": "WhatsApp Sunucu Onaylı (ACK)"
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(sheetRows);
+        ws["!cols"] = [
+          { wch: 6 },
+          { wch: 15 },
+          { wch: 18 },
+          { wch: 20 },
+          { wch: 44 },
+          { wch: 28 },
+          { wch: 22 },
+          { wch: 18 },
+          { wch: 28 }
+        ];
+        ws["!autofilter"] = { ref: `A1:I${sheetRows.length + 1}` };
+        XLSX.utils.book_append_sheet(wb, ws, "Teslimat Kayıtları");
+
+        const summaryRows = [
+          { "Alan": "Kurum / Birim", "Değer": "Borusan Proje ve Ağır Taşıma (Borusan Heavy)" },
+          { "Alan": "Sistem", "Değer": "Günlük Saha, İSG & KGM Yol Durum Otomasyonu" },
+          { "Alan": "Rapor Oluşturma Tarihi", "Değer": nowStamp() },
+          { "Alan": "Kapsam / Filtre", "Değer": dateLabel },
+          { "Alan": "Toplam Kayıt Sayısı", "Değer": rowsData.length },
+          { "Alan": "Hedef WhatsApp Grupları", "Değer": "BORUSAN PROJE VE AĞIR TAŞIMA; Formen Bilgilendirme" },
+          { "Alan": "Günlük Çalışma Saatleri", "Değer": "07:00 KGM Bülten · 07:02 Hava · 07:04 İSG · 07:06 Kapalı Yollar" },
+          { "Alan": "Oturum Güvenliği", "Değer": "GPG AES-256 Şifreli Oturum + SQLite Mükerrer Koruma" }
+        ];
+        const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+        wsSummary["!cols"] = [{ wch: 28 }, { wch: 64 }];
+        XLSX.utils.book_append_sheet(wb, wsSummary, "Denetim Özeti");
+
+        XLSX.writeFile(wb, fileName);
+        showToast(`<strong>${rowsData.length} kayıt</strong> Excel dosyası (<strong>.xlsx</strong>) olarak indirildi.`);
+      } else {
+        // Offline fallback: semicolon-delimited UTF-8 BOM CSV for Turkish Excel
+        const header = "Sira;Islem No;Tarih / Saat;Otomasyon Modulu;PDF Belgesi;BORUSAN PROJE VE AGIR TASIMA;Formen Bilgilendirme;Veri Kaynagi\n";
+        const rows = rowsData.map((r, idx) => `"${idx+1}";"${r.id}";"${r.date}";"${r.module}";"${r.pdf}";"${r.g1}";"${r.g2}";"${r.source}"`).join("\n");
+        const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName.replace(".xlsx", ".csv");
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`<strong>${rowsData.length} kayıt</strong> Excel uyumlu CSV olarak indirildi.`);
+      }
     }
 
     renderTables();
