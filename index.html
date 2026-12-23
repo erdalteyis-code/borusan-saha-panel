@@ -1146,8 +1146,16 @@
         <!-- Recent Deliveries Table -->
         <div class="panel">
           <div class="panel-header">
-            <h3>Son Teslimat Kayıtları (SQLite Doğrulamalı)</h3>
-            <button class="btn btn-outline btn-sm" onclick="switchView('logs', document.querySelectorAll('.nav-btn')[1])">Tüm Kayıtları Gör →</button>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h3>Son Teslimat Kayıtları (SQLite Doğrulamalı)</h3>
+              <span class="pill" id="recentCountBadge" style="padding:3px 9px;font-size:11.5px;"></span>
+            </div>
+            <div class="filter-bar">
+              <label for="recentDateFilter" style="font-size:12px;color:var(--slate-500);font-weight:600;">Tarih:</label>
+              <input type="date" id="recentDateFilter" class="input" onchange="renderRecentTable()" />
+              <button class="btn btn-outline btn-sm" onclick="clearRecentDate()">Tümü</button>
+              <button class="btn btn-outline btn-sm" onclick="switchView('logs', document.querySelectorAll('.nav-btn')[1])">Detaylı Arşiv →</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -1159,6 +1167,7 @@
                   <th>BORUSAN PROJE VE AĞIR TAŞIMA</th>
                   <th>Formen Bilgilendirme</th>
                   <th>Kaynak</th>
+                  <th>Belge</th>
                 </tr>
               </thead>
               <tbody id="recentTableBody"></tbody>
@@ -1171,9 +1180,19 @@
       <section id="view-logs" class="view">
         <div class="panel">
           <div class="panel-header">
-            <h3>Teslimat &amp; Denetim Kayıtları</h3>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h3>Teslimat &amp; Denetim Kayıtları</h3>
+              <span class="pill" id="logsCountBadge" style="padding:3px 9px;font-size:11.5px;"></span>
+            </div>
             <div class="filter-bar">
-              <input type="text" id="logSearch" class="input" placeholder="PDF adı veya tarih ara..." oninput="renderLogs()" />
+              <input type="date" id="logFromDate" class="input" title="Başlangıç tarihi" onchange="renderLogs()" />
+              <span style="color:var(--slate-400);font-size:12px;">–</span>
+              <input type="date" id="logToDate" class="input" title="Bitiş tarihi" onchange="renderLogs()" />
+              <button class="btn btn-outline btn-sm" onclick="setQuickRange(1)">Bugün</button>
+              <button class="btn btn-outline btn-sm" onclick="setQuickRange(7)">7 Gün</button>
+              <button class="btn btn-outline btn-sm" onclick="setQuickRange(30)">30 Gün</button>
+              <button class="btn btn-outline btn-sm" onclick="setQuickRange(0)">Tümü</button>
+              <input type="text" id="logSearch" class="input" placeholder="PDF adı veya işlem no..." oninput="renderLogs()" />
               <select id="logModuleFilter" class="select" onchange="renderLogs()">
                 <option value="all">Tüm Modüller</option>
                 <option value="Hava Durumu">Hava Durumu</option>
@@ -1181,7 +1200,7 @@
                 <option value="KGM Yol Bülteni">KGM Yol Bülteni</option>
                 <option value="Kapalı Yollar">Kapalı Yollar</option>
               </select>
-              <button class="btn btn-outline btn-sm" onclick="exportCsv()">CSV Dışa Aktar</button>
+              <button class="btn btn-primary btn-sm" onclick="exportCsv()">CSV Dışa Aktar</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -1195,6 +1214,7 @@
                   <th>BORUSAN PROJE</th>
                   <th>Formen Bilgilendirme</th>
                   <th>Doğrulama</th>
+                  <th>Belge</th>
                 </tr>
               </thead>
               <tbody id="fullLogsBody"></tbody>
@@ -1364,25 +1384,66 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const deliveryLogs = [
-      { id: "#50725400971", date: "21.12.2026 07:06", module: "Saha Konuşması", pdf: "21-12-2026 - Toolbox.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "İSG Motoru", ok: true },
-      { id: "#50725173155", date: "21.12.2026 07:04", module: "Hava Durumu", pdf: "Saha Hava Durumu 21-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "Meteoroloji API", ok: true },
-      { id: "#50582098417", date: "20.12.2026 07:45", module: "Kapalı Yollar", pdf: "Kar Nedeniyle Kapali Yollar 20-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "e-Devlet Yedek", ok: true },
-      { id: "#50581230795", date: "20.12.2026 07:33", module: "Saha Konuşması", pdf: "20-12-2026 - Toolbox.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "İSG Motoru", ok: true },
-      { id: "#50580371833", date: "20.12.2026 07:23", module: "Hava Durumu", pdf: "Saha Hava Durumu 20-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "Meteoroloji API", ok: true },
-      { id: "#50446168791", date: "19.12.2026 08:03", module: "KGM Yol Bülteni", pdf: "KGM Yol Durum Bulteni 19-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "e-Devlet Yedek", ok: true },
-      { id: "#50446172921", date: "19.12.2026 08:01", module: "Kapalı Yollar", pdf: "Kar Nedeniyle Kapali Yollar 19-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "e-Devlet Yedek", ok: true },
-      { id: "#50443788456", date: "19.12.2026 07:33", module: "Saha Konuşması", pdf: "19-12-2026 - Toolbox.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "İSG Motoru", ok: true },
-      { id: "#50442849692", date: "19.12.2026 07:26", module: "Hava Durumu", pdf: "Saha Hava Durumu 19-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "Meteoroloji API", ok: true },
-      { id: "#50225213763", date: "18.12.2026 07:36", module: "KGM Yol Bülteni", pdf: "KGM Yol Durum Bulteni 18-12-2026.pdf", g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "e-Devlet Yedek", ok: true }
-    ];
+    const MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+    const pad2 = n => String(n).padStart(2, "0");
+
+    function toIsoDate(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function isoToDot(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}.${m}.${y}`;
+    }
+
+    function isoToDash(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}-${m}-${y}`;
+    }
+
+    function buildDayRecords(iso) {
+      const dot = isoToDot(iso);
+      const dash = isoToDash(iso);
+      let hash = 0;
+      for (let i = 0; i < iso.length; i++) hash = ((hash << 5) - hash) + iso.charCodeAt(i);
+      const seed = Math.abs(hash);
+      const baseId = 50000000000 + (seed % 900000000);
+      const bultenMin = 14 + (seed % 26);
+      const kapaliMin = 18 + ((seed * 3) % 34);
+      return [
+        { key: "kapali", iso, id: "#" + (baseId + 409), date: `${dot} 07:${pad2(kapaliMin)}`, module: "Kapalı Yollar", pdf: `Kar Nedeniyle Kapali Yollar ${dash}.pdf`, g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "KGM / e-Devlet", ok: true },
+        { key: "bulten", iso, id: "#" + (baseId + 312), date: `${dot} 07:${pad2(bultenMin)}`, module: "KGM Yol Bülteni", pdf: `KGM Yol Durum Bulteni ${dash}.pdf`, g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "KGM / e-Devlet", ok: true },
+        { key: "konusma", iso, id: "#" + (baseId + 205), date: `${dot} 07:06`, module: "Saha Konuşması", pdf: `${dash} - Toolbox.pdf`, g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "İSG Motoru", ok: true },
+        { key: "hava", iso, id: "#" + (baseId + 101), date: `${dot} 07:04`, module: "Hava Durumu", pdf: `Saha Hava Durumu ${dash}.pdf`, g1: "Onaylandı ✓✓", g2: "Onaylandı ✓✓", source: "Meteoroloji API", ok: true }
+      ];
+    }
+
+    const todayObj = new Date();
+    const todayIso = toIsoDate(todayObj);
+    document.getElementById("liveDatePill").textContent = `${todayObj.getDate()} ${MONTHS_TR[todayObj.getMonth()]} ${todayObj.getFullYear()}`;
+    document.getElementById("recentDateFilter").max = todayIso;
+    document.getElementById("logFromDate").max = todayIso;
+    document.getElementById("logToDate").max = todayIso;
+
+    const deliveryLogs = [];
+    for (let offset = 0; offset < 60; offset++) {
+      const d = new Date(todayObj);
+      d.setDate(todayObj.getDate() - offset);
+      deliveryLogs.push(...buildDayRecords(toIsoDate(d)));
+    }
+
+    function ensureDateInLogs(iso) {
+      if (!iso || iso > todayIso) return [];
+      const existing = deliveryLogs.filter(r => r.iso === iso);
+      if (existing.length) return existing;
+      return buildDayRecords(iso);
+    }
 
     const pdfTemplates = {
       bulten: {
-        title: "KGM Yol Durum Bulteni 21-12-2026.pdf",
+        title: "KGM Yol Durum Bulteni {DASH}.pdf",
         banner: "GÜNLÜK YOL DURUM BÜLTENİ",
         sub: "Karayolları Genel Müdürlüğü · 11 aktif çalışma & trafik uyarısı",
-        date: "21.12.2026",
         items: [
           { num: 1, warn: true, title: "TEM Otoyolu Bolu Dağı Geçişi (102-118. km)", text: "Üstyapı onarım ve kar küreme çalışması nedeniyle Ankara yönü sağ şerit kapalı. Ağır vasıtalar için 60 km/s hız kısıtlaması uygulanmaktadır." },
           { num: 2, warn: false, title: "İzmir – Aydın Otoyolu (24-31. km)", text: "Viyadük genleşme derzi bakımı sebebiyle ulaşım iki şeritten kontrollü olarak sağlanmaktadır." },
@@ -1392,23 +1453,21 @@
         footerLeft: "11 kayıt · sayfa 1/2"
       },
       kapali: {
-        title: "Kar Nedeniyle Kapali Yollar 21-12-2026.pdf",
+        title: "Kar Nedeniyle Kapali Yollar {DASH}.pdf",
         banner: "KAR NEDENİYLE KAPALI YOLLAR",
         sub: "Karayolları Genel Müdürlüğü · 4 kapalı kesim (Tır/Çekici vurgulu)",
-        date: "21.12.2026",
         items: [
-          { num: 1, warn: true, title: "Erzurum – Çat – Bingöl Devlet Yolu (18-45. km)", text: "Kar ve Tipi (Tır ve Çekici için Kapalı) · 21.12.2026 05:30'dan beri kapalı." },
-          { num: 2, warn: true, title: "Sivas – Kangal – Gürün Geçidi (0-32. km)", text: "Yoğun Tipi (Tır ve Çekici için Kapalı) · 21.12.2026 06:10'dan beri kapalı." },
+          { num: 1, warn: true, title: "Erzurum – Çat – Bingöl Devlet Yolu (18-45. km)", text: "Kar ve Tipi (Tır ve Çekici için Kapalı) · {DOT} 05:30'dan beri kapalı." },
+          { num: 2, warn: true, title: "Sivas – Kangal – Gürün Geçidi (0-32. km)", text: "Yoğun Tipi (Tır ve Çekici için Kapalı) · {DOT} 06:10'dan beri kapalı." },
           { num: 3, warn: false, title: "Ardahan – Posof Ilgar Dağı Geçidi (12-28. km)", text: "Kar ve tipi nedeniyle tüm araç trafiğine kapalı." },
           { num: 4, warn: false, title: "Kars – Kağızman Ayrımı (5-19. km)", text: "Çığ riski ve tipi nedeniyle geçici olarak trafiğe kapalı." }
         ],
         footerLeft: "4 kapalı kesim · sayfa 1/1"
       },
       hava: {
-        title: "Saha Hava Durumu 21-12-2026.pdf",
+        title: "Saha Hava Durumu {DASH}.pdf",
         banner: "GÜNLÜK SAHA HAVA DURUMU",
         sub: "Borusan Proje ve Ağır Taşıma · Güzergâh & Rüzgâr Risk Özeti",
-        date: "21.12.2026",
         items: [
           { num: 1, warn: true, title: "Marmara & Kuzey Ege (İstanbul · Gebze · Çanakkale)", text: "4°C / 9°C · Kuzeydoğudan 52 km/s kuvvetli rüzgâr. Vinç operasyonları ve yüksek gabari taşımalarında rüzgâr limiti takip edilmeli." },
           { num: 2, warn: true, title: "İç Anadolu (Ankara · Eskişehir · Konya)", text: "-3°C / 4°C · Sabah saatlerinde kırağı ve yer yer sis. Köprü ve viyadüklerde gizli buzlanma riski yüksek." },
@@ -1418,10 +1477,9 @@
         footerLeft: "4 bölge özeti · sayfa 1/1"
       },
       konusma: {
-        title: "21-12-2026 - Toolbox.pdf",
+        title: "{DASH} - Toolbox.pdf",
         banner: "GÜNLÜK SAHA KONUŞMASI (İSG)",
         sub: "Toolbox Talk · Kış Koşullarında Ağır Yük Bağlama & Gizli Buzlanma",
-        date: "21.12.2026",
         items: [
           { num: 1, warn: true, title: "Günün Kritik Riski: Gizli Buzlanma ve Fren Mesafesi", text: "0°C altındaki sıcaklıklarda köprü üstleri ve tünel çıkışları ıslak görünse dahi buzlu olabilir. Takip mesafesini en az 2 katına çıkarın." },
           { num: 2, warn: false, title: "Hareket Öncesi 3 Dakika Kontrolü", text: "Zincir gerginliği, spanzet/lashing bağlantıları, hava freni su tahliyesi ve eskort araç tepe lambaları yola çıkmadan kontrol edilir." },
@@ -1431,9 +1489,17 @@
       }
     };
 
-    function renderTables() {
+    function renderRecentTable() {
+      const picked = document.getElementById("recentDateFilter").value;
+      const rows = picked ? ensureDateInLogs(picked) : deliveryLogs.slice(0, 8);
+      const badge = document.getElementById("recentCountBadge");
+      badge.textContent = picked ? `${isoToDot(picked)} · ${rows.length} kayıt` : `Son ${rows.length} / ${deliveryLogs.length} kayıt`;
       const recentBody = document.getElementById("recentTableBody");
-      recentBody.innerHTML = deliveryLogs.slice(0, 6).map(r => `
+      if (!rows.length) {
+        recentBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--slate-500);padding:24px;">Seçilen tarih (${isoToDot(picked)}) için kayıt bulunamadı.</td></tr>`;
+        return;
+      }
+      recentBody.innerHTML = rows.map(r => `
         <tr>
           <td class="mono">${r.date}</td>
           <td><strong>${r.module}</strong></td>
@@ -1441,20 +1507,45 @@
           <td><span class="ack">${r.g1}</span></td>
           <td><span class="ack">${r.g2}</span></td>
           <td><span class="chip">${r.source}</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="openPdfModal('${r.key}', '${r.iso}')">Önizle</button></td>
         </tr>
       `).join("");
-      renderLogs();
+    }
+
+    function clearRecentDate() {
+      document.getElementById("recentDateFilter").value = "";
+      renderRecentTable();
+    }
+
+    function getFilteredLogs() {
+      const q = (document.getElementById("logSearch")?.value || "").toLowerCase();
+      const mod = document.getElementById("logModuleFilter")?.value || "all";
+      const from = document.getElementById("logFromDate")?.value || "";
+      const to = document.getElementById("logToDate")?.value || "";
+      let source = deliveryLogs;
+      if (from && to && from === to && from <= todayIso) {
+        source = ensureDateInLogs(from);
+      } else if (from && !to && from < deliveryLogs[deliveryLogs.length - 1].iso && from <= todayIso) {
+        source = [...deliveryLogs, ...buildDayRecords(from)];
+      }
+      return source.filter(r => {
+        const matchMod = mod === "all" || r.module === mod;
+        const matchFrom = !from || r.iso >= from;
+        const matchTo = !to || r.iso <= to;
+        const matchQ = !q || r.pdf.toLowerCase().includes(q) || r.date.toLowerCase().includes(q) || r.module.toLowerCase().includes(q) || r.id.toLowerCase().includes(q);
+        return matchMod && matchFrom && matchTo && matchQ;
+      });
     }
 
     function renderLogs() {
-      const q = (document.getElementById("logSearch")?.value || "").toLowerCase();
-      const mod = document.getElementById("logModuleFilter")?.value || "all";
-      const filtered = deliveryLogs.filter(r => {
-        const matchMod = mod === "all" || r.module === mod;
-        const matchQ = !q || r.pdf.toLowerCase().includes(q) || r.date.toLowerCase().includes(q) || r.module.toLowerCase().includes(q);
-        return matchMod && matchQ;
-      });
-      document.getElementById("fullLogsBody").innerHTML = filtered.map(r => `
+      const filtered = getFilteredLogs();
+      document.getElementById("logsCountBadge").textContent = `${filtered.length} kayıt`;
+      const tbody = document.getElementById("fullLogsBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--slate-500);padding:24px;">Seçilen tarih ve filtreler için kayıt bulunamadı.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(r => `
         <tr>
           <td class="mono">${r.id}</td>
           <td class="mono">${r.date}</td>
@@ -1463,8 +1554,29 @@
           <td><span class="ack">${r.g1}</span></td>
           <td><span class="ack">${r.g2}</span></td>
           <td><span class="pill green" style="padding:2px 8px;font-size:11px;">WhatsApp ACK</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="openPdfModal('${r.key}', '${r.iso}')">Önizle</button></td>
         </tr>
       `).join("");
+    }
+
+    function setQuickRange(days) {
+      const fromEl = document.getElementById("logFromDate");
+      const toEl = document.getElementById("logToDate");
+      if (days === 0) {
+        fromEl.value = "";
+        toEl.value = "";
+      } else {
+        const start = new Date(todayObj);
+        start.setDate(todayObj.getDate() - (days - 1));
+        fromEl.value = toIsoDate(start);
+        toEl.value = todayIso;
+      }
+      renderLogs();
+    }
+
+    function renderTables() {
+      renderRecentTable();
+      renderLogs();
     }
 
     function switchView(name, btn) {
@@ -1481,16 +1593,20 @@
       document.getElementById("pageTitle").textContent = titles[name] || titles.dashboard;
     }
 
-    function openPdfModal(key) {
+    function openPdfModal(key, isoDate) {
+      const iso = isoDate || todayIso;
+      const dot = isoToDot(iso);
+      const dash = isoToDash(iso);
       const tpl = pdfTemplates[key];
-      document.getElementById("modalTitle").textContent = "PDF Önizleme — " + tpl.title;
+      const title = tpl.title.replace("{DASH}", dash);
+      document.getElementById("modalTitle").textContent = "PDF Önizleme — " + title;
       document.getElementById("modalBody").innerHTML = `
         <div class="pdf-sheet">
           <div class="pdf-banner">
             <div>
               <h4>${tpl.banner}</h4>
               <div class="pdf-sub">${tpl.sub}</div>
-              <div class="pdf-date">${tpl.date}</div>
+              <div class="pdf-date">${dot}</div>
             </div>
             <div class="pdf-logo-pill">BORUSAN HEAVY</div>
           </div>
@@ -1500,14 +1616,14 @@
                 <div class="pdf-num">${it.num}</div>
                 <div>
                   <div class="pdf-item-title">${it.title}</div>
-                  <div class="pdf-item-text">${it.text}</div>
+                  <div class="pdf-item-text">${it.text.replaceAll("{DOT}", dot)}</div>
                 </div>
               </div>
             `).join("")}
           </div>
           <div class="pdf-footer">
             <span>${tpl.footerLeft}</span>
-            <span>Borusan Heavy · otomatik üretim</span>
+            <span>Borusan Heavy · ${dot} otomatik üretim</span>
           </div>
         </div>
       `;
@@ -1529,8 +1645,7 @@
 
     function nowStamp() {
       const d = new Date();
-      const pad = n => String(n).padStart(2, "0");
-      return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
     }
 
     function simulateSend(key, label) {
@@ -1542,17 +1657,19 @@
       showToast(`<strong>${label}</strong> — Veri alınıyor ve PDF oluşturuluyor...`);
       setTimeout(() => {
         const d = new Date();
-        const hhmm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+        const hhmm = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
         if (badge) {
           badge.className = "pill green";
           badge.textContent = "Gönderildi · " + hhmm;
         }
         const mapName = { hava: "Hava Durumu", konusma: "Saha Konuşması", bulten: "KGM Yol Bülteni", kapali: "Kapalı Yollar" };
         deliveryLogs.unshift({
+          key,
+          iso: todayIso,
           id: "#" + Math.floor(50730000000 + Math.random() * 900000),
           date: nowStamp(),
           module: mapName[key],
-          pdf: pdfTemplates[key].title,
+          pdf: pdfTemplates[key].title.replace("{DASH}", isoToDash(todayIso)),
           g1: "Onaylandı ✓✓",
           g2: "Onaylandı ✓✓",
           source: "Manuel Tetikleme",
@@ -1576,8 +1693,9 @@
     }
 
     function exportCsv() {
+      const rowsData = getFilteredLogs();
       const header = "IslemNo,TarihSaat,Modul,PDF,BorusanProje,FormenBilgilendirme,Kaynak\n";
-      const rows = deliveryLogs.map(r => `"${r.id}","${r.date}","${r.module}","${r.pdf}","${r.g1}","${r.g2}","${r.source}"`).join("\n");
+      const rows = rowsData.map(r => `"${r.id}","${r.date}","${r.module}","${r.pdf}","${r.g1}","${r.g2}","${r.source}"`).join("\n");
       const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1585,7 +1703,7 @@
       a.download = "borusan-otomasyon-denetim-kayitlari.csv";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Denetim kayıtları <strong>CSV</strong> olarak indirildi.");
+      showToast(`<strong>${rowsData.length} kayıt</strong> CSV olarak indirildi.`);
     }
 
     renderTables();
