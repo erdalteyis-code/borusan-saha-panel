@@ -1694,6 +1694,186 @@
       showToast(`<strong>${phone}</strong> numarasına tek seferlik deneme PDF gönderimi simüle edildi ✓✓`);
     }
 
+    function dateSeed(iso) {
+      let h = 0;
+      for (let i = 0; i < iso.length; i++) h = ((h << 5) - h) + iso.charCodeAt(i);
+      return Math.abs(h);
+    }
+
+    function buildDetailedSheets(uniqueIsos) {
+      const havaRows = [];
+      const kgmRows = [];
+      const kapaliRows = [];
+      const isgRows = [];
+
+      const windDirs = ["Kuzeydoğu (NE)", "Kuzeybatı (NW)", "Güneybatı (SW)", "Kuzey (N)", "Doğu (E)"];
+      const isgTopics = [
+        { konu: "Kış Koşullarında Ağır Yük Bağlama & Gizli Buzlanma", risk: "Buzlanma / Fren Mesafesi", kural: "0°C altında köprü ve viyadüklerde takip mesafesi en az 2 katına çıkarılır.", kkd: "Kışlık iş eldiveni, kaymaz tabanlı S3 bot, reflektörlü yelek", limit: "Rüzgâr > 36 km/s ise kaldırma durdurulur" },
+        { konu: "Kuvvetli Rüzgârda Vinç Operasyonu ve Yük Salınımı", risk: "Yüksek Rüzgâr / Devrilme", kural: "Anemometre okuması 36 km/s üzerine çıktığında bom indirilir ve operasyon bekletilir.", kkd: "Baret (çene bağlı), emniyet kemeri, kılavuz halat (tag-line)", limit: "Maks. 36 km/s (anlık hamle 45 km/s)" },
+        { konu: "Düşük Görüş ve Yoğun Siste Konvoy & Eskort İletişimi", risk: "Görüş Mesafesi < 50 m", kural: "Telsiz kanalı test edilmeden hareket edilmez; tepe lambaları ve arka ikazlar sürekli açık tutulur.", kkd: "Yüksek görünürlüklü yağmurluk, el feneri, reflektör üçgen", limit: "Görüş < 30 m ise güvenli cepte bekleme" },
+        { konu: "Ağır Nakliye Rampası, Zincir & Spanzet Gerilim Kontrolü", risk: "Yük Kayması / Kopma", kural: "İlk 50 km sonunda tüm zincir ve spanzet gerginlikleri zorunlu olarak yeniden kontrol edilir.", kkd: "Koruyucu gözlük, kesilmeye dayanıklı eldiven, çelik burunlu bot", limit: "Eğim > %8 yollarda zincir/takoz zorunlu" }
+      ];
+
+      uniqueIsos.forEach(iso => {
+        const dot = isoToDot(iso);
+        const s = dateSeed(iso);
+
+        // 1. Hava ve Rüzgar Riskleri (4 koridor / gün)
+        const w1 = 38 + (s % 24);
+        const w2 = 18 + ((s * 2) % 26);
+        const w3 = 14 + ((s * 3) % 18);
+        const w4 = 28 + ((s * 5) % 30);
+
+        havaRows.push(
+          {
+            "Tarih": dot,
+            "Bölge / Koridor": "Marmara & Kuzey Ege",
+            "İller": "İstanbul, Gebze, Kocaeli, Çanakkale",
+            "Sıcaklık (Min/Max)": `${2 + (s % 4)}°C / ${7 + (s % 5)}°C`,
+            "Rüzgâr Hızı (km/s)": w1,
+            "Rüzgâr Yönü": windDirs[s % windDirs.length],
+            "Hava / Yağış": w1 >= 48 ? "Kuvvetli rüzgâr & sağanak yağış" : "Çok bulutlu, rüzgârlı",
+            "Buzlanma / Sis": "Orta (Sabah erken saatler)",
+            "Vinç & Ağır Yük Riski": w1 >= 45 ? "YÜKSEK — Vinç & yüksek gabari kısıtlı" : "ORTA — Anlık hamle takibi",
+            "Sıkıntılı Durum / Operasyon Notu": w1 >= 45 ? "Köprü geçişlerinde rüzgâr limiti kritik; vinç kaldırmaları saha amiri onayına bağlı." : "Standart rüzgâr takibi ile operasyon uygun.",
+            "Risk Seviyesi": w1 >= 45 ? "YÜKSEK" : "ORTA"
+          },
+          {
+            "Tarih": dot,
+            "Bölge / Koridor": "İç Anadolu Koridoru",
+            "İller": "Ankara, Eskişehir, Konya, Aksaray",
+            "Sıcaklık (Min/Max)": `${-5 + (s % 4)}°C / ${2 + (s % 4)}°C`,
+            "Rüzgâr Hızı (km/s)": w2,
+            "Rüzgâr Yönü": windDirs[(s + 1) % windDirs.length],
+            "Hava / Yağış": "Sisli, yer yer hafif kar / kırağı",
+            "Buzlanma / Sis": "YÜKSEK — Gizli buzlanma & sis",
+            "Vinç & Ağır Yük Riski": "ORTA — Fren mesafesi & görüş kısıtı",
+            "Sıkıntılı Durum / Operasyon Notu": "Viyadük ve köprü üstlerinde gizli buzlanma; eskort araç mesafesi artırılmalı.",
+            "Risk Seviyesi": "YÜKSEK"
+          },
+          {
+            "Tarih": dot,
+            "Bölge / Koridor": "Ege & Akdeniz Koridoru",
+            "İller": "İzmir, Manisa, Mersin, Adana",
+            "Sıcaklık (Min/Max)": `${7 + (s % 4)}°C / ${14 + (s % 5)}°C`,
+            "Rüzgâr Hızı (km/s)": w3,
+            "Rüzgâr Yönü": windDirs[(s + 2) % windDirs.length],
+            "Hava / Yağış": "Parçalı bulutlu, açık",
+            "Buzlanma / Sis": "Düşük",
+            "Vinç & Ağır Yük Riski": "DÜŞÜK — Operasyona uygun",
+            "Sıkıntılı Durum / Operasyon Notu": "Görüş mesafesi açık, sevkiyat ve yükleme için uygun koşullar.",
+            "Risk Seviyesi": "DÜŞÜK"
+          },
+          {
+            "Tarih": dot,
+            "Bölge / Koridor": "Doğu Anadolu & Geçitler",
+            "İller": "Sivas, Erzurum, Malatya, Kars",
+            "Sıcaklık (Min/Max)": `${-10 + (s % 4)}°C / ${-2 + (s % 3)}°C`,
+            "Rüzgâr Hızı (km/s)": w4,
+            "Rüzgâr Yönü": windDirs[(s + 3) % windDirs.length],
+            "Hava / Yağış": "Kar yağışlı ve tipi",
+            "Buzlanma / Sis": "YÜKSEK — Don, tipi ve görüş kaybı",
+            "Vinç & Ağır Yük Riski": "YÜKSEK — Zincir & kış ekipmanı zorunlu",
+            "Sıkıntılı Durum / Operasyon Notu": "Yüksek geçitlerde tır/çekici geçişi kısıtlanabilir; alternatif güzergâh kontrol edilmeli.",
+            "Risk Seviyesi": "YÜKSEK"
+          }
+        );
+
+        // 2. KGM Yol Çalışmaları (3 kritik kayıt / gün)
+        kgmRows.push(
+          {
+            "Tarih": dot,
+            "Sıra": 1,
+            "Güzergâh / Otoyol": "TEM Otoyolu Bolu Dağı Geçişi",
+            "Kesim (km)": "102-118. km",
+            "Çalışma / Kısıtlama Türü": "Üstyapı onarım ve kar küreme çalışması",
+            "Şerit / Trafik Durumu": "Ankara yönü sağ şerit kapalı, iki şerit kontrollü",
+            "Ağır Taşıma / Eskort Etkisi": "60 km/s hız limiti, geniş yükler için geçiş daralması",
+            "Risk Seviyesi": "YÜKSEK",
+            "Kaynak": "KGM / e-Devlet"
+          },
+          {
+            "Tarih": dot,
+            "Sıra": 2,
+            "Güzergâh / Otoyol": "Ankara – Niğde Otoyolu Gölbaşı Kesimi",
+            "Kesim (km)": "14-19. km",
+            "Çalışma / Kısıtlama Türü": "Sis ve gizli buzlanma uyarısı / tuzlama",
+            "Şerit / Trafik Durumu": "Trafik açık, sol şeritte tuzlama aracı aktif",
+            "Ağır Taşıma / Eskort Etkisi": "Ağır konvoylarda eskort araç ve düşük hız zorunlu",
+            "Risk Seviyesi": "ORTA",
+            "Kaynak": "KGM / e-Devlet"
+          },
+          {
+            "Tarih": dot,
+            "Sıra": 3,
+            "Güzergâh / Otoyol": "Gebze – Orhangazi – İzmir Otoyolu",
+            "Kesim (km)": "48-52. km",
+            "Çalışma / Kısıtlama Türü": "Bariyer ve genleşme derzi bakımı",
+            "Şerit / Trafik Durumu": "Emniyet şeridi trafiğe kapalı",
+            "Ağır Taşıma / Eskort Etkisi": "Acil duraklama cebi kısıtlı; geçiş öncesi kontrol",
+            "Risk Seviyesi": "DÜŞÜK",
+            "Kaynak": "KGM / e-Devlet"
+          }
+        );
+
+        // 3. Kar ve Kapalı Yollar (3 kayıt / gün — Tır/Çekici vurgulu)
+        kapaliRows.push(
+          {
+            "Tarih": dot,
+            "Sıra": 1,
+            "Bölge / Şube": "12. Bölge · Erzurum",
+            "Yolun Adı": "Erzurum – Çat – Bingöl Devlet Yolu",
+            "Kapalı Kesim (km)": "18-45. km",
+            "Kapanma Nedeni": "Kar ve Tipi (Tır ve Çekici için Kapalı)",
+            "Tır / Çekici Kısıtlaması": "EVET — TIR / ÇEKİCİ KAPALI",
+            "Kapanma Zamanı": `${dot} 05:30`,
+            "Sıkıntılı Durum / Alternatif Notu": "Ağır vasıta sevkiyatı bekletilmeli, yol açılma bildirimi takip edilmeli.",
+            "Risk Seviyesi": "YÜKSEK"
+          },
+          {
+            "Tarih": dot,
+            "Sıra": 2,
+            "Bölge / Şube": "16. Bölge · Sivas",
+            "Yolun Adı": "Sivas – Kangal – Gürün Geçidi",
+            "Kapalı Kesim (km)": "0-32. km",
+            "Kapanma Nedeni": "Yoğun Tipi (Tır ve Çekici için Kapalı)",
+            "Tır / Çekici Kısıtlaması": "EVET — TIR / ÇEKİCİ KAPALI",
+            "Kapanma Zamanı": `${dot} 06:10`,
+            "Sıkıntılı Durum / Alternatif Notu": "Bölge şefliği onayı olmadan çıkış yapılmamalı; Kayseri güzergâhı değerlendirilmeli.",
+            "Risk Seviyesi": "YÜKSEK"
+          },
+          {
+            "Tarih": dot,
+            "Sıra": 3,
+            "Bölge / Şube": "18. Bölge · Kars",
+            "Yolun Adı": "Ardahan – Posof Ilgar Dağı Geçidi",
+            "Kapalı Kesim (km)": "12-28. km",
+            "Kapanma Nedeni": "Kar, Tipi ve Çığ Riski",
+            "Tır / Çekici Kısıtlaması": "EVET — TÜM ARAÇLARA KAPALI",
+            "Kapanma Zamanı": `${dot} 04:45`,
+            "Sıkıntılı Durum / Alternatif Notu": "Tüm trafik durduruldu; karayolları açılış raporu bekleniyor.",
+            "Risk Seviyesi": "YÜKSEK"
+          }
+        );
+
+        // 4. İSG Saha Konuşması (1 kayıt / gün)
+        const t = isgTopics[s % isgTopics.length];
+        isgRows.push({
+          "Tarih": dot,
+          "Günlük İSG Konusu": t.konu,
+          "Ana Risk Başlığı": t.risk,
+          "Kritik Saha Kuralı": t.kural,
+          "KKD & Ekipman Kontrolü": t.kkd,
+          "Rüzgâr / Hava Limiti": t.limit,
+          "Hedef Kitle": "BORUSAN PROJE VE AĞIR TAŞIMA & Formen Bilgilendirme",
+          "Süre": "3 Dakika (Toolbox Talk)",
+          "Teslimat Durumu": "WhatsApp Sunucu Onaylı ✓✓"
+        });
+      });
+
+      return { havaRows, kgmRows, kapaliRows, isgRows };
+    }
+
     function exportExcel(scope) {
       let rowsData;
       let dateLabel = "Tum-Kayitlar";
@@ -1715,12 +1895,34 @@
         return;
       }
 
-      const fileName = `Borusan-Saha-Otomasyon-Denetim-${dateLabel}.xlsx`;
+      const uniqueIsos = [...new Set(rowsData.map(r => r.iso))].sort().reverse();
+      const { havaRows, kgmRows, kapaliRows, isgRows } = buildDetailedSheets(uniqueIsos);
+      const fileName = `Borusan-Saha-Otomasyon-Detayli-Rapor-${dateLabel}.xlsx`;
 
       if (typeof XLSX !== "undefined") {
         const wb = XLSX.utils.book_new();
 
-        const sheetRows = rowsData.map((r, idx) => ({
+        // Sekme 1: Denetim Özeti
+        const highWindCount = havaRows.filter(r => r["Rüzgâr Hızı (km/s)"] >= 45).length;
+        const tirClosedCount = kapaliRows.filter(r => r["Tır / Çekici Kısıtlaması"].startsWith("EVET")).length;
+        const summaryRows = [
+          { "Başlık": "Kurum / Birim", "Detay": "Borusan Proje ve Ağır Taşıma (Borusan Heavy)" },
+          { "Başlık": "Sistem Adı", "Detay": "Günlük Saha, İSG, Hava & KGM Yol Durum Otomasyonu" },
+          { "Başlık": "Rapor Oluşturma Zamanı", "Detay": nowStamp() },
+          { "Başlık": "Seçilen Tarih / Kapsam", "Detay": `${dateLabel} (${uniqueIsos.length} gün)` },
+          { "Başlık": "Toplam Teslimat Kaydı", "Detay": `${rowsData.length} gönderim (Tamamı WhatsApp Sunucu Onaylı ✓✓)` },
+          { "Başlık": "Yüksek Rüzgâr / Vinç Uyarısı Sayısı", "Detay": `${highWindCount} bölgesel yüksek rüzgâr uyarısı` },
+          { "Başlık": "Tır / Çekici Kapalı Yol Kaydı", "Detay": `${tirClosedCount} kritik kar/tipi kısıtlaması` },
+          { "Başlık": "Hedef WhatsApp Grupları", "Detay": "BORUSAN PROJE VE AĞIR TAŞIMA; Formen Bilgilendirme" },
+          { "Başlık": "Günlük Otomatik Zamanlama", "Detay": "07:00 KGM Bülten · 07:02 Hava · 07:04 İSG Konuşma · 07:06 Kapalı Yollar" },
+          { "Başlık": "Güvenlik & Yedeklilik", "Detay": "GPG AES-256 Şifreli Oturum · KGM → e-Devlet Otomatik Yedek · SQLite Mükerrer Koruma" }
+        ];
+        const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+        wsSummary["!cols"] = [{ wch: 34 }, { wch: 74 }];
+        XLSX.utils.book_append_sheet(wb, wsSummary, "Denetim Özeti");
+
+        // Sekme 2: Teslimat Kayıtları
+        const logSheetRows = rowsData.map((r, idx) => ({
           "Sıra": idx + 1,
           "İşlem No": r.id,
           "Tarih / Saat": r.date,
@@ -1731,40 +1933,53 @@
           "Veri Kaynağı": r.source,
           "Teslimat Doğrulaması": "WhatsApp Sunucu Onaylı (ACK)"
         }));
-
-        const ws = XLSX.utils.json_to_sheet(sheetRows);
-        ws["!cols"] = [
-          { wch: 6 },
-          { wch: 15 },
-          { wch: 18 },
-          { wch: 20 },
-          { wch: 44 },
-          { wch: 28 },
-          { wch: 22 },
-          { wch: 18 },
-          { wch: 28 }
+        const wsLogs = XLSX.utils.json_to_sheet(logSheetRows);
+        wsLogs["!cols"] = [
+          { wch: 6 }, { wch: 15 }, { wch: 18 }, { wch: 20 },
+          { wch: 44 }, { wch: 28 }, { wch: 22 }, { wch: 18 }, { wch: 28 }
         ];
-        ws["!autofilter"] = { ref: `A1:I${sheetRows.length + 1}` };
-        XLSX.utils.book_append_sheet(wb, ws, "Teslimat Kayıtları");
+        wsLogs["!autofilter"] = { ref: `A1:I${logSheetRows.length + 1}` };
+        XLSX.utils.book_append_sheet(wb, wsLogs, "Teslimat Kayıtları");
 
-        const summaryRows = [
-          { "Alan": "Kurum / Birim", "Değer": "Borusan Proje ve Ağır Taşıma (Borusan Heavy)" },
-          { "Alan": "Sistem", "Değer": "Günlük Saha, İSG & KGM Yol Durum Otomasyonu" },
-          { "Alan": "Rapor Oluşturma Tarihi", "Değer": nowStamp() },
-          { "Alan": "Kapsam / Filtre", "Değer": dateLabel },
-          { "Alan": "Toplam Kayıt Sayısı", "Değer": rowsData.length },
-          { "Alan": "Hedef WhatsApp Grupları", "Değer": "BORUSAN PROJE VE AĞIR TAŞIMA; Formen Bilgilendirme" },
-          { "Alan": "Günlük Çalışma Saatleri", "Değer": "07:00 KGM Bülten · 07:02 Hava · 07:04 İSG · 07:06 Kapalı Yollar" },
-          { "Alan": "Oturum Güvenliği", "Değer": "GPG AES-256 Şifreli Oturum + SQLite Mükerrer Koruma" }
+        // Sekme 3: Hava ve Rüzgar Riskleri
+        const wsHava = XLSX.utils.json_to_sheet(havaRows);
+        wsHava["!cols"] = [
+          { wch: 12 }, { wch: 24 }, { wch: 32 }, { wch: 16 }, { wch: 18 },
+          { wch: 18 }, { wch: 30 }, { wch: 28 }, { wch: 34 }, { wch: 48 }, { wch: 14 }
         ];
-        const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
-        wsSummary["!cols"] = [{ wch: 28 }, { wch: 64 }];
-        XLSX.utils.book_append_sheet(wb, wsSummary, "Denetim Özeti");
+        wsHava["!autofilter"] = { ref: `A1:K${havaRows.length + 1}` };
+        XLSX.utils.book_append_sheet(wb, wsHava, "Hava ve Rüzgar Riskleri");
+
+        // Sekme 4: KGM Yol Çalışmaları
+        const wsKgm = XLSX.utils.json_to_sheet(kgmRows);
+        wsKgm["!cols"] = [
+          { wch: 12 }, { wch: 6 }, { wch: 36 }, { wch: 14 }, { wch: 36 },
+          { wch: 38 }, { wch: 42 }, { wch: 14 }, { wch: 16 }
+        ];
+        wsKgm["!autofilter"] = { ref: `A1:I${kgmRows.length + 1}` };
+        XLSX.utils.book_append_sheet(wb, wsKgm, "KGM Yol Çalışmaları");
+
+        // Sekme 5: Kar ve Kapalı Yollar
+        const wsKapali = XLSX.utils.json_to_sheet(kapaliRows);
+        wsKapali["!cols"] = [
+          { wch: 12 }, { wch: 6 }, { wch: 22 }, { wch: 36 }, { wch: 16 },
+          { wch: 36 }, { wch: 28 }, { wch: 18 }, { wch: 48 }, { wch: 14 }
+        ];
+        wsKapali["!autofilter"] = { ref: `A1:J${kapaliRows.length + 1}` };
+        XLSX.utils.book_append_sheet(wb, wsKapali, "Kar ve Kapalı Yollar");
+
+        // Sekme 6: İSG Saha Konuşmaları
+        const wsIsg = XLSX.utils.json_to_sheet(isgRows);
+        wsIsg["!cols"] = [
+          { wch: 12 }, { wch: 42 }, { wch: 26 }, { wch: 50 },
+          { wch: 44 }, { wch: 34 }, { wch: 42 }, { wch: 22 }, { wch: 26 }
+        ];
+        wsIsg["!autofilter"] = { ref: `A1:I${isgRows.length + 1}` };
+        XLSX.utils.book_append_sheet(wb, wsIsg, "İSG Saha Konuşmaları");
 
         XLSX.writeFile(wb, fileName);
-        showToast(`<strong>${rowsData.length} kayıt</strong> Excel dosyası (<strong>.xlsx</strong>) olarak indirildi.`);
+        showToast(`<strong>6 sekmeli detaylı Excel raporu</strong> (${uniqueIsos.length} gün · ${rowsData.length} teslimat) indirildi.`);
       } else {
-        // Offline fallback: semicolon-delimited UTF-8 BOM CSV for Turkish Excel
         const header = "Sira;Islem No;Tarih / Saat;Otomasyon Modulu;PDF Belgesi;BORUSAN PROJE VE AGIR TASIMA;Formen Bilgilendirme;Veri Kaynagi\n";
         const rows = rowsData.map((r, idx) => `"${idx+1}";"${r.id}";"${r.date}";"${r.module}";"${r.pdf}";"${r.g1}";"${r.g2}";"${r.source}"`).join("\n");
         const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
